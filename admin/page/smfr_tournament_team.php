@@ -182,11 +182,10 @@ foreach($all_team as $key => $a_team){
 		}
 	}
     foreach($a_team_player as $key => $data){
-        if($data['titulaire'] == 1){
-            $html_team .= '<span style="color:red;">'.$data['name'].'</span> - '.smfr_tournament_tracker_link($data['tracker_url']).'<br>';
-        }else{
-            $html_team .= '<span style="color:blue;">'.$data['name'].'</span> - '.smfr_tournament_tracker_link($data['tracker_url']).'<br>';
-        }
+        // rouge = titulaire, bleu = remplacant ; le pseudo n'existe que pour les anciennes inscriptions
+        $color = ($data['titulaire'] == 1) ? 'red' : 'blue';
+        $label = ($data['titulaire'] == 1) ? 'Titulaire' : 'Remplaçant';
+        $html_team .= '<span style="color:'.$color.';">'.(trim($data['name']) !== '' ? $data['name'] : $label).'</span> - '.smfr_tournament_tracker_link($data['tracker_url']).'<br>';
     }
     if(count($a_team_player) == 0 ){
         $html_team .= '<span style="color:blue;">'.$a_team['name'].'</span><br>';

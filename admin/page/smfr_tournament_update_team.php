@@ -84,41 +84,45 @@ if(isset($_POST) && !empty($_POST)){
     }
     // on enleve ca value ! inutile !
     unset($_POST['team']);
-    // passe au player titulaire !
-    foreach($_POST as $key => $value){
-        if($key != 'submit') {
-            $id_player = explode('_', $key);
-            $id_player = $id_player[1];
-            if ($id_player > 0) {
-                if (!empty($value)) {
-                    if (isset($a_post_tracker[$key])) {
-                        set_player_spec($id_player, array(0 => 'name', 1 => 'tracker_url'), array(0 => $value, 1 => $a_post_tracker[$key]));
-                    } else {
-                        set_player_spec($id_player, 'name', $value);
-                    }
-                } else {
-                    status_player_spec($id_player, '0');
-                }
-
-            } else {
-                if (!empty($value) && $value != ' ') {
-                    $a_name_new_player = array(
-                        0 => 'name',
-                        1 => 'titulaire',
-                        2 => 'id_team',
-                        3 => 'tracker_url',
-                    );
-                    $a_name_new_player_value = array(
-                        0 => $value,
-                        1 => 0,
-                        2 => $id_team,
-                        3 => isset($a_post_tracker[$key]) ? $a_post_tracker[$key] : '',
-                    );
-                    add_player_spec($a_name_new_player, $a_name_new_player_value);
-                }
-            }
-        }
-    }
+    // joueurs (team) : chaque joueur est identifie par son lien Tracker.gg (champs tracker_player_ID / tracker_remplacant_ID)
+    $a_player_name = array();
+    foreach($all_player as $data){
+        $a_player_name[$data['id']] = trim($data['name']);
+    }
+    foreach($a_post_tracker as $key => $tracker){
+        if($key == 'solo'){
+            continue;
+        }
+        $a_key = explode('_', $key);
+        if(count($a_key) != 2){
+            continue;
+        }
+        $id_player = (int) $a_key[1];
+        if ($id_player > 0) {
+            if ($tracker !== '') {
+                set_player_spec($id_player, 'tracker_url', $tracker);
+            } elseif (!empty($a_player_name[$id_player])) {
+                // ancienne inscription avec un pseudo : on garde le joueur, on vide juste le lien
+                set_player_spec($id_player, 'tracker_url', '');
+            } else {
+                status_player_spec($id_player, '0');
+            }
+        } elseif ($tracker !== '' && $a_key[0] == 'remplacant') {
+            $a_name_new_player = array(
+                0 => 'name',
+                1 => 'titulaire',
+                2 => 'id_team',
+                3 => 'tracker_url',
+            );
+            $a_name_new_player_value = array(
+                0 => '',
+                1 => 0,
+                2 => $id_team,
+                3 => $tracker,
+            );
+            add_player_spec($a_name_new_player, $a_name_new_player_value);
+        }
+    }
     $url = "http://".$_SERVER['SERVER_NAME'].$_SERVER['PHP_SELF'].'?page='.$_GET['page'].'&a=update_team&id_team='.$id_team;
     ?>
     <script>
@@ -160,11 +164,13 @@ if($nb_player > 1) {
     for ($i = 0; $i < $nb_player; $i++) {
         echo '<tr>';
         echo '<td>';
-        echo '<label for="player_'.$a_player[$i]['id'].'" >Joueur n°'.($i + 1).'</label>';
+        echo '<label for="tracker_player_'.$a_player[$i]['id'].'" >Joueur n°'.($i + 1).'</label>';
         echo '</td>';
         echo '<td>';
-        echo '<input type="text" name="player_'.$a_player[$i]['id'].'" id="player_'.$a_player[$i]['id'].'" value="'.$a_player[$i]['name'].'" >';
-        echo ' <input type="url" size="60" placeholder="Lien Tracker.gg" name="tracker_player_'.$a_player[$i]['id'].'" value="'.$a_player[$i]['tracker_url'].'" > '.smfr_tournament_tracker_link($a_player[$i]['tracker_url']);
+        if ($a_player[$i]['name'] !== '') {
+            echo $a_player[$i]['name'].' : ';
+        }
+        echo '<input type="url" size="60" placeholder="Lien Tracker.gg" name="tracker_player_'.$a_player[$i]['id'].'" value="'.$a_player[$i]['tracker_url'].'" > '.smfr_tournament_tracker_link($a_player[$i]['tracker_url']);
         echo '</td>';
         echo '</tr>';
     }
@@ -172,21 +178,22 @@ if($nb_player > 1) {
         if ($a_remplacant[$i]['id'] > 0) {
             echo '<tr>';
             echo '<td>';
-            echo '<label for="remplacant_'.$a_remplacant[$i]['id'].'" >Remplacant n°'.($i + 1).'</label>';
+            echo '<label for="tracker_remplacant_'.$a_remplacant[$i]['id'].'" >Remplacant n°'.($i + 1).'</label>';
             echo '</td>';
             echo '<td>';
-            echo '<input type="text" name="remplacant_'.$a_remplacant[$i]['id'].'" id="remplacant_'.$a_remplacant[$i]['id'].'" value="'.$a_remplacant[$i]['name'].'" >';
-            echo ' <input type="url" size="60" placeholder="Lien Tracker.gg" name="tracker_remplacant_'.$a_remplacant[$i]['id'].'" value="'.$a_remplacant[$i]['tracker_url'].'" > '.smfr_tournament_tracker_link($a_remplacant[$i]['tracker_url']);
+            if ($a_remplacant[$i]['name'] !== '') {
+                echo $a_remplacant[$i]['name'].' : ';
+            }
+            echo '<input type="url" size="60" placeholder="Lien Tracker.gg" name="tracker_remplacant_'.$a_remplacant[$i]['id'].'" value="'.$a_remplacant[$i]['tracker_url'].'" > '.smfr_tournament_tracker_link($a_remplacant[$i]['tracker_url']);
             echo '</td>';
             echo '</tr>';
         } else {
             echo '<tr>';
             echo '<td>';
-            echo '<label for="remplacant_'.-$i.'" >Remplacant n°'.($i + 1).'</label>';
+            echo '<label for="tracker_remplacant_'.-$i.'" >Remplacant n°'.($i + 1).'</label>';
             echo '</td>';
             echo '<td>';
-            echo '<input type="text" name="remplacant_'.-$i.'" id="remplacant_'.-$i.'" >';
-            echo ' <input type="url" size="60" placeholder="Lien Tracker.gg" name="tracker_remplacant_'.-$i.'" >';
+            echo '<input type="url" size="60" placeholder="Lien Tracker.gg" name="tracker_remplacant_'.-$i.'" >';
             echo '</td>';
             echo '</tr>';
         }

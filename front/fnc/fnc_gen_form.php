@@ -92,43 +92,11 @@ function smfr_tournament_gen_form($a_tournament,$post,$error){
         }
         $html .= '</td>';
         $html .= '</tr>';
+        // l'ID des joueurs est remplace par leur lien Tracker.gg (visible uniquement par l'equipe Smite France)
         for($i = 1 ; $i <= $nb_player ; $i++){
-            $html .= '<tr>';
-            $html .= '<td>';
-            $html .= '<label for="player_'.$i.'">Joueur n°'.$i." (<b style='color:red;'>*</b>)</label>";
-            $html .= '</td>';
-            $html .= '<td>';
-            $html .= '<input name="player_'.$i.'" id="player_'.$i.'" ';
-            if(isset($post['player_'.$i]) && !empty($post['player_'.$i])){
-                $html .= 'value="'.$post['player_'.$i].'" ';
-            }
-            if(isset($a_temp_error['player_'.$i])){
-                $html .= 'class="failure" ';
-            }
-            $html .= ' maxlength="50" >';
-            if(isset($a_temp_error['player_'.$i])){
-                $html .= '<span style="color:red;">  Le champs n\'est pas rempli correctement ! </span>';
-            }
-            $html .= '</td>';
-            $html .= '</tr>';
             $html .= smfr_tournament_gen_tracker_row('tracker_player_'.$i, 'Lien Tracker.gg du joueur n°'.$i, true, $post, $a_temp_error);
         }
         for($i = 1 ; $i <= $nb_remplacant ; $i++){
-            $html .= '<tr>';
-            $html .= '<td>';
-            $html .= '<label for="ramplacant_'.$i.'">Remplaçant n°'.$i.'</label>';
-            $html .= '</td>';
-            $html .= '<td>';
-            $html .= '<input name="ramplacant_'.$i.'" id="ramplacant_'.$i.'" ';
-            if(isset($post['ramplacant_'.$i]) && !empty($post['ramplacant_'.$i])){
-                $html .= 'value="'.$post['ramplacant_'.$i].'" ';
-            }
-            if(isset($a_temp_error['ramplacant_'.$i])){
-                $html .= 'class="failure" ';
-            }
-            $html .= ' maxlength="50" >';
-            $html .= '</td>';
-            $html .= '</tr>';
             $html .= smfr_tournament_gen_tracker_row('tracker_ramplacant_'.$i, 'Lien Tracker.gg du remplaçant n°'.$i, false, $post, $a_temp_error);
         }
     }
