@@ -3,7 +3,8 @@
 // cellules "Lien Tracker.gg" du formulaire (le lien n'est visible que par l'equipe Smite France)
 function smfr_tournament_gen_tracker_cells($field, $label, $required, $post, $a_temp_error){
     $html = '<td>';
-    $html .= '<label for="'.$field.'">'.$label;
+    // le libelle renvoie vers Tracker.gg pour que le joueur retrouve son profil
+    $html .= '<label for="'.$field.'"><a href="https://tracker.gg/smite2" target="_blank" rel="noopener noreferrer">'.$label.'</a>';
     if($required){
         $html .= " (<b style='color:red;'>*</b>)";
     }
