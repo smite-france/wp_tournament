@@ -151,10 +151,6 @@ else{
                 }
                 echo "<ul>";
                 foreach($a_player as $kfey => $data){
-                    // les joueurs inscrits avec leur seul lien Tracker.gg n'ont pas de nom public : rien a afficher
-                    if(trim($data['name']) === ''){
-                        continue;
-                    }
                     if($data['titulaire'] == 1 ){
                         echo "<li><strong><span style='color: #ff9900;'>• </span></strong>".$data['name']."  (Titulaire)</li>";
                     }else{

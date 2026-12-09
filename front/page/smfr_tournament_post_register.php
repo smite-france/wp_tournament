@@ -8,6 +8,8 @@ $a_rules['reglement'] = "required|contains,on";
 $a_rules['test'] = "exact_len,0";
 if($a_tournament_spec['nb_player'] > 1 ){
     for($i=1;$i <= $a_tournament_spec['nb_player'] ; $i++){
+        $a_rules['player_'.$i] = "required|max_len,50";
+        $a_rules['ramplacant_'.$i] = "max_len,50";
         $a_rules['tracker_player_'.$i] = "required|max_len,255";
     }
     for($i=1;$i <= $a_tournament_spec['nb_remplacant'] ; $i++){
@@ -25,6 +27,8 @@ $a_filter = array();
 if($a_tournament_spec['nb_player'] > 1 ) {
     $a_filter['team'] = "trim|sanitize_string";
     for ($i = 1; $i <= $a_tournament_spec['nb_player']; $i++) {
+        $a_filter['player_'.$i] = "trim|sanitize_string";
+        $a_filter['ramplacant_'.$i] = "trim|sanitize_string";
         $a_filter['tracker_player_'.$i] = "trim";
     }
     for ($i = 1; $i <= $a_tournament_spec['nb_remplacant']; $i++) {
@@ -51,6 +55,10 @@ if($validated_data === false) {
         }
         for ($i = 1; $i <= $a_tournament_spec['nb_remplacant']; $i++) {
             $a_tracker_fields[] = 'tracker_ramplacant_'.$i;
+            // un remplacant renseigne doit avoir son lien Tracker.gg
+            if (!empty($validated_data['ramplacant_'.$i]) && empty($validated_data['tracker_ramplacant_'.$i])) {
+                $a_error[] = array('field' => 'tracker_ramplacant_'.$i, 'rule' => 'tracker');
+            }
         }
     } else {
         $a_tracker_fields[] = 'tracker_player_1';
@@ -82,9 +90,9 @@ if($validated_data !== false && empty($a_error)) {
     if ($a_tournament_spec['nb_player'] > 1) {
         // enregistrement de PLAYER mode titulaires !
         for ($i = 1; $i <= $a_tournament_spec['nb_player']; $i++) {
-            if (array_key_exists('tracker_player_'.$i, $validated_data)) {
-                if (!empty($validated_data['tracker_player_'.$i])) {// théoriquement inutile ce if !
-                    // on enregistre le player (identifie par son lien Tracker.gg) avec l'id team !
+            if (array_key_exists('player_'.$i, $validated_data)) {
+                if (!empty($validated_data['player_'.$i])) {// théoriquement inutile ce if !
+                    // on enregistre le player avec l'id team !
                     $a_name = array(
                         0 => 'name',
                         1 => 'id_team',
@@ -93,7 +101,7 @@ if($validated_data !== false && empty($a_error)) {
                     );
 
                     $a_value = array(
-                        0 => '',
+                        0 => $validated_data['player_'.$i],
                         1 => $id_team,
                         2 => 1,
                         3 => smfr_tournament_clean_tracker_url($validated_data['tracker_player_'.$i]),
@@ -104,8 +112,8 @@ if($validated_data !== false && empty($a_error)) {
         }
         // enregistrement de player en mode remplacant !
         for ($i = 1; $i <= $a_tournament_spec['nb_remplacant']; $i++) {
-            if (array_key_exists('tracker_ramplacant_'.$i, $validated_data)) {
-                if (!empty($validated_data['tracker_ramplacant_'.$i])) {
+            if (array_key_exists('ramplacant_'.$i, $validated_data)) {
+                if (!empty($validated_data['ramplacant_'.$i])) {
                     $a_name = array(
                         0 => 'name',
                         1 => 'id_team',
@@ -114,10 +122,10 @@ if($validated_data !== false && empty($a_error)) {
                     );
 
                     $a_value = array(
-                        0 => '',
+                        0 => $validated_data['ramplacant_'.$i],
                         1 => $id_team,
                         2 => 0,
-                        3 => smfr_tournament_clean_tracker_url($validated_data['tracker_ramplacant_'.$i]),
+                        3 => isset($validated_data['tracker_ramplacant_'.$i]) ? smfr_tournament_clean_tracker_url($validated_data['tracker_ramplacant_'.$i]) : '',
                     );
                     add_player_spec($a_name, $a_value);
                 }
