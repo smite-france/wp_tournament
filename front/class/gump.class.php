@@ -103,7 +103,7 @@ class GUMP
 	{
 		foreach($data as $k => $v)
 		{
-			$data[$k] = filter_var($v, FILTER_SANITIZE_STRING);
+			$data[$k] = self::sanitize_string_compat($v);
 		}
 
 		return $data;
@@ -240,9 +240,19 @@ class GUMP
 	 * @param bool  $utf8_encode
 	 * @return array
 	 */
+	/**
+	 * Remplace filter_var($value, FILTER_SANITIZE_STRING), obsolete depuis PHP 8.1 :
+	 * meme comportement (balises retirees, guillemets encodes).
+	 */
+	public static function sanitize_string_compat($value)
+	{
+		return str_replace(array('"', "'"), array('&#34;', '&#39;'), strip_tags((string) $value));
+	}
+
 	public function sanitize(array $input, $fields = NULL, $utf8_encode = true)
 	{
-		$magic_quotes = (bool)get_magic_quotes_gpc();
+		// get_magic_quotes_gpc() n'existe plus depuis PHP 8 (les magic quotes ont disparu en PHP 5.4)
+		$magic_quotes = function_exists('get_magic_quotes_gpc') ? (bool)get_magic_quotes_gpc() : false;
 
 		if(is_null($fields))
 		{
@@ -282,7 +292,7 @@ class GUMP
 						}
 					}
 
-					$value = filter_var($value, FILTER_SANITIZE_STRING);
+					$value = self::sanitize_string_compat($value);
 				}
 
 				$return[$field] = $value;
@@ -808,7 +818,7 @@ class GUMP
 	 */
 	protected function filter_sanitize_string($value, $params = NULL)
 	{
-		return filter_var($value, FILTER_SANITIZE_STRING);
+		return self::sanitize_string_compat($value);
 	}
 
 	/**
