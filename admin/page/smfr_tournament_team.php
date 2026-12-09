@@ -46,7 +46,6 @@ $a_we_need = array(
     1 => 'name',
     2 => 'created_at',
     3 => 'status',
-    4 => 'tracker_url',
 );
 $a_we_need_lang = array(
 	'group_action' => '<input type="checkbox" id="checkall" name="checkall">',
@@ -190,7 +189,7 @@ foreach($all_team as $key => $a_team){
         }
     }
     if(count($a_team_player) == 0 ){
-        $html_team .= '<span style="color:blue;">'.esc_html($a_team['name']).'</span> - '.smfr_tournament_tracker_link($a_team['tracker_url']).'<br>';
+        $html_team .= '<span style="color:blue;">'.$a_team['name'].'</span><br>';
     }
     // on fait le tableaux !
     echo "<tr>";

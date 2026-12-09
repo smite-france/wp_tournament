@@ -153,7 +153,7 @@ function smfr_tournament_gen_form($a_tournament,$post,$error){
         }
         $html .= '</td>';
         $html .= '</tr>';
-        $html .= smfr_tournament_gen_tracker_row('tracker_team', 'Lien Tracker.gg du joueur n°1', true, $post, $a_temp_error);
+        $html .= smfr_tournament_gen_tracker_row('tracker_player_1', 'Lien Tracker.gg du joueur n°1', true, $post, $a_temp_error);
     }
     if($bool || $bool_one){
         $html .= '<tr>';

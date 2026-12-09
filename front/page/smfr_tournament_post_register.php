@@ -16,8 +16,8 @@ if($a_tournament_spec['nb_player'] > 1 ){
         $a_rules['tracker_ramplacant_'.$i] = "max_len,255";
     }
 }else{
-    // 1vs1 : le lien Tracker.gg du joueur est stocke sur la team
-    $a_rules['tracker_team'] = "required|max_len,255";
+    // 1vs1 : le lien Tracker.gg est stocke sur le joueur (ligne player creee a l'inscription)
+    $a_rules['tracker_player_1'] = "required|max_len,255";
 }
 
 
@@ -35,7 +35,7 @@ if($a_tournament_spec['nb_player'] > 1 ) {
         $a_filter['tracker_ramplacant_'.$i] = "trim";
     }
 }else{
-    $a_filter['tracker_team'] = "trim";
+    $a_filter['tracker_player_1'] = "trim";
 }
 
 $gump = new GUMP();
@@ -61,7 +61,7 @@ if($validated_data === false) {
             }
         }
     } else {
-        $a_tracker_fields[] = 'tracker_team';
+        $a_tracker_fields[] = 'tracker_player_1';
     }
     foreach ($a_tracker_fields as $tracker_field) {
         if (!empty($validated_data[$tracker_field]) && !smfr_tournament_is_tracker_url($validated_data[$tracker_field])) {
@@ -85,10 +85,6 @@ if($validated_data !== false && empty($a_error)) {
         1 => $id_tournament,
         2 => '1',
     );
-    if (isset($validated_data['tracker_team'])) {
-        $a_name_team[] = 'tracker_url';
-        $a_value_team[] = smfr_tournament_clean_tracker_url($validated_data['tracker_team']);
-    }
     $id_team = add_team_spec($a_name_team, $a_value_team);
     // on regarde le nb de player si > 1 on foreach pour tout enregistrer !
     if ($a_tournament_spec['nb_player'] > 1) {
@@ -135,6 +131,22 @@ if($validated_data !== false && empty($a_error)) {
                 }
             }
         }
+    } else {
+        // 1vs1 : le joueur est enregistre comme player pour porter son lien Tracker.gg
+        $a_name = array(
+            0 => 'name',
+            1 => 'id_team',
+            2 => 'titulaire',
+            3 => 'tracker_url',
+        );
+
+        $a_value = array(
+            0 => $validated_data['team'],
+            1 => $id_team,
+            2 => 1,
+            3 => smfr_tournament_clean_tracker_url($validated_data['tracker_player_1']),
+        );
+        add_player_spec($a_name, $a_value);
     }
     // alert
     // redirection !

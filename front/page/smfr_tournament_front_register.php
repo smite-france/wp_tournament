@@ -142,7 +142,8 @@ else{
                 echo "<td>";
                 echo $a_team_data['name'];
                 // on va chercher les joueurs de cette team !
-                $a_player = get_player_spec(0 , '*' , array('id_team' => $a_team_data['id'] ));
+                // en 1vs1 le nom de team est deja le joueur : on n'affiche pas la ligne player
+                $a_player = ($a_tournament_spec['nb_player'] > 1) ? get_player_spec(0 , array(0 => 'name', 1 => 'titulaire') , array('id_team' => $a_team_data['id'] )) : array();
                 foreach($a_player as $key12 => $data12) {
                     foreach ($data12 as $key12_2 => $dadadada) {
                         $a_player[$key12][$key12_2] = htmlspecialchars_decode(stripslashes($dadadada));

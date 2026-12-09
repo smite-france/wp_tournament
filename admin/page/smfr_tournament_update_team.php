@@ -7,7 +7,6 @@ $a_we_need = array(
     0 => 'id',
     1 => 'name',
     2 => 'id_tournament',
-    3 => 'tracker_url',
 );
 $team_all_infos = get_team_spec($id_team, $a_we_need);
 $team_all_infos = $team_all_infos[0];
@@ -73,11 +72,16 @@ if(isset($_POST) && !empty($_POST)){
             unset($_POST[$key]);
         }
     }
-    if(isset($a_post_tracker['team'])){
-        $a_post_team[] = 'tracker_url';
-        $a_post_team_value[] = $a_post_tracker['team'];
-    }
     set_team_spec($id_team,$a_post_team,$a_post_team_value);
+    // 1vs1 : le lien Tracker.gg est porte par la ligne player du joueur
+    if($nb_player == 1 && isset($a_post_tracker['solo'])){
+        if(isset($a_player[0]['id']) && $a_player[0]['id'] > 0){
+            set_player_spec($a_player[0]['id'], array(0 => 'name', 1 => 'tracker_url'), array(0 => $_POST['team'], 1 => $a_post_tracker['solo']));
+        }elseif($a_post_tracker['solo'] !== ''){
+            // ancienne inscription 1vs1 sans ligne player : on la cree
+            add_player_spec(array(0 => 'name', 1 => 'titulaire', 2 => 'id_team', 3 => 'tracker_url'), array(0 => $_POST['team'], 1 => 1, 2 => $id_team, 3 => $a_post_tracker['solo']));
+        }
+    }
     // on enleve ca value ! inutile !
     unset($_POST['team']);
     // passe au player titulaire !
@@ -144,10 +148,11 @@ echo '</tr>';
 if($nb_player == 1){
     echo '<tr>';
     echo '<td>';
-    echo '<label for="tracker_team" >Lien Tracker.gg du joueur</label>';
+    $solo_tracker = isset($a_player[0]['tracker_url']) ? $a_player[0]['tracker_url'] : '';
+    echo '<label for="tracker_solo" >Lien Tracker.gg du joueur</label>';
     echo '</td>';
     echo '<td>';
-    echo '<input type="url" size="60" name="tracker_team" id="tracker_team" value="'.$team_all_infos['tracker_url'].'" > '.smfr_tournament_tracker_link($team_all_infos['tracker_url']);
+    echo '<input type="url" size="60" name="tracker_solo" id="tracker_solo" value="'.$solo_tracker.'" > '.smfr_tournament_tracker_link($solo_tracker);
     echo '</td>';
     echo '</tr>';
 }

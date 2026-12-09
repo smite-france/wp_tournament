@@ -39,7 +39,6 @@ function smfr_tournament_activation() {
   id INT NOT NULL AUTO_INCREMENT,
   id_tournament INT NOT NULL,
   name VARCHAR(45) NULL DEFAULT NULL,
-  tracker_url TEXT NULL DEFAULT NULL,
   pass text NULL DEFAULT NULL,
   updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   created_at TIMESTAMP NULL DEFAULT '0000-00-00 00:00:00',
@@ -57,20 +56,18 @@ ENGINE = InnoDB;";
 
 /*
  * Mise a jour de la base sur un site deja installe.
- * Ajoute la colonne tracker_url (lien Tracker.gg, visible uniquement par les admins)
- * aux tables player et team si elle n'existe pas encore.
+ * Ajoute la colonne tracker_url (lien Tracker.gg du joueur, visible uniquement par les admins)
+ * a la table player si elle n'existe pas encore. Le lien est toujours par joueur, jamais par team.
  */
 function smfr_tournament_upgrade_db() {
     global $wpdb;
     if (get_option('smfr_tournament_db_version') === SMFR_TOURNAMENT_DB_VERSION) {
         return;
     }
-    foreach (array('player', 'team') as $table) {
-        $table_name = SMFR_TOURNAMENT_DB_PREFIX.$table;
-        $column = $wpdb->get_results("SHOW COLUMNS FROM ".$table_name." LIKE 'tracker_url'");
-        if (empty($column)) {
-            $wpdb->query("ALTER TABLE ".$table_name." ADD tracker_url TEXT NULL DEFAULT NULL AFTER name");
-        }
+    $table_name = SMFR_TOURNAMENT_DB_PREFIX.'player';
+    $column = $wpdb->get_results("SHOW COLUMNS FROM ".$table_name." LIKE 'tracker_url'");
+    if (empty($column)) {
+        $wpdb->query("ALTER TABLE ".$table_name." ADD tracker_url TEXT NULL DEFAULT NULL AFTER name");
     }
     update_option('smfr_tournament_db_version', SMFR_TOURNAMENT_DB_VERSION);
 }
