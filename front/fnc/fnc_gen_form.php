@@ -64,6 +64,8 @@ function smfr_tournament_gen_form($a_tournament,$post,$error){
             $html .= '<span style="color:red;">  Le champs n\'est pas rempli correctement ! </span>';
         }
         $html .= '</td>';
+        $html .= '<td></td>';
+        $html .= '<td></td>';
         $html .= '</tr>';
         for($i = 1 ; $i <= $nb_player ; $i++){
             $html .= '<tr>';
@@ -83,6 +85,25 @@ function smfr_tournament_gen_form($a_tournament,$post,$error){
                 $html .= '<span style="color:red;">  Le champs n\'est pas rempli correctement ! </span>';
             }
             $html .= '</td>';
+
+            // SUPPORT ID
+
+            $html .= '<td>';
+            $html .= '<label for="player_'.$i.'_support_id">Support ID n°'.$i."</label>"; // (<b style='color:red;'>*</b>)
+            $html .= '</td>';
+            $html .= '<td>';
+            $html .= '<input name="player_'.$i.'_support_id" id="player_'.$i.'_support_id" ';
+            if(isset($post['player_'.$i.'_support_id']) && !empty($post['player_'.$i.'_support_id'])){
+                $html .= 'value="'.$post['player_'.$i.'_support_id'].'" ';
+            }
+            if(isset($a_temp_error['player_'.$i.'_support_id'])){
+                $html .= 'class="failure" ';
+            }
+            $html .= ' maxlength="50" >';
+            if(isset($a_temp_error['player_'.$i.'_support_id'])){
+                $html .= '<span style="color:red;">  Le champs n\'est pas rempli correctement ! </span>';
+            }
+            $html .= '</td>';
             $html .= '</tr>';
         }
         for($i = 1 ; $i <= $nb_remplacant ; $i++){
@@ -96,6 +117,22 @@ function smfr_tournament_gen_form($a_tournament,$post,$error){
                 $html .= 'value="'.$post['ramplacant_'.$i].'" ';
             }
             if(isset($a_temp_error['ramplacant_'.$i])){
+                $html .= 'class="failure" ';
+            }
+            $html .= ' maxlength="50" >';
+            $html .= '</td>';
+
+            // SUPPORT ID
+
+            $html .= '<td>';
+            $html .= '<label for="ramplacant_'.$i.'_support_id">Support ID n°'.$i.'</label>';
+            $html .= '</td>';
+            $html .= '<td>';
+            $html .= '<input name="ramplacant_'.$i.'_support_id" id="ramplacant_'.$i.'_support_id" ';
+            if(isset($post['ramplacant_'.$i.'_support_id']) && !empty($post['ramplacant_'.$i.'_support_id'])){
+                $html .= 'value="'.$post['ramplacant_'.$i.'_support_id'].'" ';
+            }
+            if(isset($a_temp_error['ramplacant_'.$i.'_support_id'])){
                 $html .= 'class="failure" ';
             }
             $html .= ' maxlength="50" >';
@@ -123,8 +160,26 @@ function smfr_tournament_gen_form($a_tournament,$post,$error){
             $html .= '<span style="color:red;">  Le champs n\'est pas rempli correctement !</span>';
         }
         $html .= '</td>';
+
+        $html .= '<td>';
+        $html .= '<label for="team">Support ID n°1(<b style=\'color:red;\'>*</b>)</label>';
+        $html .= '</td>';
+        $html .= '<td>';
+        $html .= '<input name="support_id" id="support_id" ';
+        if(isset($post['support_id']) && !empty($post['support_id'])){
+            $html .= 'value="'.$post['support_id'].'" ';
+        }
+        if(isset($a_temp_error['support_id'])){
+            $html .= 'class="failure" ';
+        }
+        $html .= ' maxlength="50" >';
+        if(isset($a_temp_error['support_id'])){
+            $html .= '<span style="color:red;">  Le champs n\'est pas rempli correctement !</span>';
+        }
+        $html .= '</td>';
         $html .= '</tr>';
     }
+
     $html .= '<tr>';
     $html .= '<td>';
     $html .= "<label for='reglement' ><a href='".$a_tournament['url_reglement']."'>J'affirme avoir pris connaissance du règlement</a></label>";
