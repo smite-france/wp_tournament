@@ -1,5 +1,30 @@
 <?php
 
+// cellules "Lien Tracker.gg" du formulaire (le lien n'est visible que par l'equipe Smite France)
+function smfr_tournament_gen_tracker_cells($field, $label, $required, $post, $a_temp_error){
+    $html = '<td>';
+    $html .= '<label for="'.$field.'">'.$label;
+    if($required){
+        $html .= " (<b style='color:red;'>*</b>)";
+    }
+    $html .= '</label>';
+    $html .= '</td>';
+    $html .= '<td>';
+    $html .= '<input type="url" name="'.$field.'" id="'.$field.'" placeholder="https://tracker.gg/smite2/profile/..." ';
+    if(isset($post[$field]) && !empty($post[$field])){
+        $html .= 'value="'.esc_attr(smfr_tournament_clean_tracker_url($post[$field])).'" ';
+    }
+    if(isset($a_temp_error[$field])){
+        $html .= 'class="failure" ';
+    }
+    $html .= ' maxlength="255" >';
+    if(isset($a_temp_error[$field])){
+        $html .= '<span style="color:red;">  Merci de mettre un lien Tracker.gg valide (https://tracker.gg/...) ! </span>';
+    }
+    $html .= '</td>';
+    return $html;
+}
+
 function smfr_tournament_gen_form($a_tournament,$post,$error){
 
     $nb_player = $a_tournament['nb_player'];
@@ -86,24 +111,8 @@ function smfr_tournament_gen_form($a_tournament,$post,$error){
             }
             $html .= '</td>';
 
-            // SUPPORT ID
-
-            $html .= '<td>';
-            $html .= '<label for="player_'.$i.'_support_id">Support ID n°'.$i."</label>"; // (<b style='color:red;'>*</b>)
-            $html .= '</td>';
-            $html .= '<td>';
-            $html .= '<input name="player_'.$i.'_support_id" id="player_'.$i.'_support_id" ';
-            if(isset($post['player_'.$i.'_support_id']) && !empty($post['player_'.$i.'_support_id'])){
-                $html .= 'value="'.$post['player_'.$i.'_support_id'].'" ';
-            }
-            if(isset($a_temp_error['player_'.$i.'_support_id'])){
-                $html .= 'class="failure" ';
-            }
-            $html .= ' maxlength="50" >';
-            if(isset($a_temp_error['player_'.$i.'_support_id'])){
-                $html .= '<span style="color:red;">  Le champs n\'est pas rempli correctement ! </span>';
-            }
-            $html .= '</td>';
+            // LIEN TRACKER.GG (remplace le support ID, visible uniquement par l'equipe Smite France)
+            $html .= smfr_tournament_gen_tracker_cells('player_'.$i.'_tracker', 'Lien Tracker.gg n°'.$i, true, $post, $a_temp_error);
             $html .= '</tr>';
         }
         for($i = 1 ; $i <= $nb_remplacant ; $i++){
@@ -122,21 +131,8 @@ function smfr_tournament_gen_form($a_tournament,$post,$error){
             $html .= ' maxlength="50" >';
             $html .= '</td>';
 
-            // SUPPORT ID
-
-            $html .= '<td>';
-            $html .= '<label for="ramplacant_'.$i.'_support_id">Support ID n°'.$i.'</label>';
-            $html .= '</td>';
-            $html .= '<td>';
-            $html .= '<input name="ramplacant_'.$i.'_support_id" id="ramplacant_'.$i.'_support_id" ';
-            if(isset($post['ramplacant_'.$i.'_support_id']) && !empty($post['ramplacant_'.$i.'_support_id'])){
-                $html .= 'value="'.$post['ramplacant_'.$i.'_support_id'].'" ';
-            }
-            if(isset($a_temp_error['ramplacant_'.$i.'_support_id'])){
-                $html .= 'class="failure" ';
-            }
-            $html .= ' maxlength="50" >';
-            $html .= '</td>';
+            // LIEN TRACKER.GG (remplace le support ID, visible uniquement par l'equipe Smite France)
+            $html .= smfr_tournament_gen_tracker_cells('ramplacant_'.$i.'_tracker', 'Lien Tracker.gg n°'.$i, false, $post, $a_temp_error);
             $html .= '</tr>';
         }
     }
@@ -161,25 +157,18 @@ function smfr_tournament_gen_form($a_tournament,$post,$error){
         }
         $html .= '</td>';
 
-        $html .= '<td>';
-        $html .= '<label for="team">Support ID n°1(<b style=\'color:red;\'>*</b>)</label>';
-        $html .= '</td>';
-        $html .= '<td>';
-        $html .= '<input name="support_id" id="support_id" ';
-        if(isset($post['support_id']) && !empty($post['support_id'])){
-            $html .= 'value="'.$post['support_id'].'" ';
-        }
-        if(isset($a_temp_error['support_id'])){
-            $html .= 'class="failure" ';
-        }
-        $html .= ' maxlength="50" >';
-        if(isset($a_temp_error['support_id'])){
-            $html .= '<span style="color:red;">  Le champs n\'est pas rempli correctement !</span>';
-        }
-        $html .= '</td>';
+        // LIEN TRACKER.GG (remplace le support ID, visible uniquement par l'equipe Smite France)
+        $html .= smfr_tournament_gen_tracker_cells('tracker', 'Lien Tracker.gg n°1', true, $post, $a_temp_error);
         $html .= '</tr>';
     }
 
+    if($bool || $bool_one){
+        $html .= '<tr>';
+        $html .= '<td colspan="4">';
+        $html .= '<small>Les liens Tracker.gg ne sont pas affichés publiquement : seule l\'équipe Smite France peut les voir.</small>';
+        $html .= '</td>';
+        $html .= '</tr>';
+    }
     $html .= '<tr>';
     $html .= '<td>';
     $html .= "<label for='reglement' ><a href='".$a_tournament['url_reglement']."'>J'affirme avoir pris connaissance du règlement</a></label>";
