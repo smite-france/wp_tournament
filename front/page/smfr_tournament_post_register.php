@@ -10,7 +10,14 @@ if($a_tournament_spec['nb_player'] > 1 ){
     for($i=1;$i <= $a_tournament_spec['nb_player'] ; $i++){
         $a_rules['player_'.$i] = "required|max_len,50";
         $a_rules['ramplacant_'.$i] = "max_len,50";
+        $a_rules['tracker_player_'.$i] = "required|max_len,255";
     }
+    for($i=1;$i <= $a_tournament_spec['nb_remplacant'] ; $i++){
+        $a_rules['tracker_ramplacant_'.$i] = "max_len,255";
+    }
+}else{
+    // 1vs1 : le lien Tracker.gg du joueur est stocke sur la team
+    $a_rules['tracker_team'] = "required|max_len,255";
 }
 
 
@@ -22,7 +29,13 @@ if($a_tournament_spec['nb_player'] > 1 ) {
     for ($i = 1; $i <= $a_tournament_spec['nb_player']; $i++) {
         $a_filter['player_'.$i] = "trim|sanitize_string";
         $a_filter['ramplacant_'.$i] = "trim|sanitize_string";
+        $a_filter['tracker_player_'.$i] = "trim";
     }
+    for ($i = 1; $i <= $a_tournament_spec['nb_remplacant']; $i++) {
+        $a_filter['tracker_ramplacant_'.$i] = "trim";
+    }
+}else{
+    $a_filter['tracker_team'] = "trim";
 }
 
 $gump = new GUMP();
@@ -34,6 +47,30 @@ $validated_data = $gump->run($_POST);
 if($validated_data === false) {
     $a_error = $gump->errors();
 } else {
+    // verification des liens Tracker.gg (doivent pointer vers tracker.gg)
+    $a_tracker_fields = array();
+    if ($a_tournament_spec['nb_player'] > 1) {
+        for ($i = 1; $i <= $a_tournament_spec['nb_player']; $i++) {
+            $a_tracker_fields[] = 'tracker_player_'.$i;
+        }
+        for ($i = 1; $i <= $a_tournament_spec['nb_remplacant']; $i++) {
+            $a_tracker_fields[] = 'tracker_ramplacant_'.$i;
+            // un remplacant renseigne doit avoir son lien Tracker.gg
+            if (!empty($validated_data['ramplacant_'.$i]) && empty($validated_data['tracker_ramplacant_'.$i])) {
+                $a_error[] = array('field' => 'tracker_ramplacant_'.$i, 'rule' => 'tracker');
+            }
+        }
+    } else {
+        $a_tracker_fields[] = 'tracker_team';
+    }
+    foreach ($a_tracker_fields as $tracker_field) {
+        if (!empty($validated_data[$tracker_field]) && !smfr_tournament_is_tracker_url($validated_data[$tracker_field])) {
+            $a_error[] = array('field' => $tracker_field, 'rule' => 'tracker');
+        }
+    }
+}
+
+if($validated_data !== false && empty($a_error)) {
 
     // on enregistre tout !
     // enregistrement de la team !
@@ -48,6 +85,10 @@ if($validated_data === false) {
         1 => $id_tournament,
         2 => '1',
     );
+    if (isset($validated_data['tracker_team'])) {
+        $a_name_team[] = 'tracker_url';
+        $a_value_team[] = smfr_tournament_clean_tracker_url($validated_data['tracker_team']);
+    }
     $id_team = add_team_spec($a_name_team, $a_value_team);
     // on regarde le nb de player si > 1 on foreach pour tout enregistrer !
     if ($a_tournament_spec['nb_player'] > 1) {
@@ -60,12 +101,14 @@ if($validated_data === false) {
                         0 => 'name',
                         1 => 'id_team',
                         2 => 'titulaire',
+                        3 => 'tracker_url',
                     );
 
                     $a_value = array(
                         0 => $validated_data['player_'.$i],
                         1 => $id_team,
                         2 => 1,
+                        3 => smfr_tournament_clean_tracker_url($validated_data['tracker_player_'.$i]),
                     );
                     add_player_spec($a_name, $a_value);
                 }
@@ -79,12 +122,14 @@ if($validated_data === false) {
                         0 => 'name',
                         1 => 'id_team',
                         2 => 'titulaire',
+                        3 => 'tracker_url',
                     );
 
                     $a_value = array(
                         0 => $validated_data['ramplacant_'.$i],
                         1 => $id_team,
                         2 => 0,
+                        3 => isset($validated_data['tracker_ramplacant_'.$i]) ? smfr_tournament_clean_tracker_url($validated_data['tracker_ramplacant_'.$i]) : '',
                     );
                     add_player_spec($a_name, $a_value);
                 }

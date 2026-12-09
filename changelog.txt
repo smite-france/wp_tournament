@@ -1,3 +1,7 @@
+0.5 =>
+    - Inscription : ajout du lien Tracker.gg pour chaque joueur (obligatoire pour les titulaires et le joueur en 1vs1)
+    - Le lien Tracker.gg n'est visible que dans l'admin du plugin (liste des teams et modification d'une team), jamais sur le site public
+
 0.4 => (En attente)
     - Ajout du type de match (ex: 5vs5) et du type de récompense (gemmes/skin)
 

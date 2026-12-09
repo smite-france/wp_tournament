@@ -1,5 +1,32 @@
 <?php
 
+// ligne "Lien Tracker.gg" du formulaire (le lien n'est visible que par l'equipe Smite France)
+function smfr_tournament_gen_tracker_row($field, $label, $required, $post, $a_temp_error){
+    $html = '<tr>';
+    $html .= '<td>';
+    $html .= '<label for="'.$field.'">'.$label;
+    if($required){
+        $html .= " (<b style='color:red;'>*</b>)";
+    }
+    $html .= '</label>';
+    $html .= '</td>';
+    $html .= '<td>';
+    $html .= '<input type="url" name="'.$field.'" id="'.$field.'" placeholder="https://tracker.gg/smite2/profile/..." ';
+    if(isset($post[$field]) && !empty($post[$field])){
+        $html .= 'value="'.esc_attr(smfr_tournament_clean_tracker_url($post[$field])).'" ';
+    }
+    if(isset($a_temp_error[$field])){
+        $html .= 'class="failure" ';
+    }
+    $html .= ' maxlength="255" >';
+    if(isset($a_temp_error[$field])){
+        $html .= '<span style="color:red;">  Merci de mettre un lien Tracker.gg valide (https://tracker.gg/...) ! </span>';
+    }
+    $html .= '</td>';
+    $html .= '</tr>';
+    return $html;
+}
+
 function smfr_tournament_gen_form($a_tournament,$post,$error){
 
     $nb_player = $a_tournament['nb_player'];
@@ -84,6 +111,7 @@ function smfr_tournament_gen_form($a_tournament,$post,$error){
             }
             $html .= '</td>';
             $html .= '</tr>';
+            $html .= smfr_tournament_gen_tracker_row('tracker_player_'.$i, 'Lien Tracker.gg du joueur n°'.$i, true, $post, $a_temp_error);
         }
         for($i = 1 ; $i <= $nb_remplacant ; $i++){
             $html .= '<tr>';
@@ -101,6 +129,7 @@ function smfr_tournament_gen_form($a_tournament,$post,$error){
             $html .= ' maxlength="50" >';
             $html .= '</td>';
             $html .= '</tr>';
+            $html .= smfr_tournament_gen_tracker_row('tracker_ramplacant_'.$i, 'Lien Tracker.gg du remplaçant n°'.$i, false, $post, $a_temp_error);
         }
     }
 
@@ -122,6 +151,14 @@ function smfr_tournament_gen_form($a_tournament,$post,$error){
         if(isset($a_temp_error['team'])){
             $html .= '<span style="color:red;">  Le champs n\'est pas rempli correctement !</span>';
         }
+        $html .= '</td>';
+        $html .= '</tr>';
+        $html .= smfr_tournament_gen_tracker_row('tracker_team', 'Lien Tracker.gg du joueur n°1', true, $post, $a_temp_error);
+    }
+    if($bool || $bool_one){
+        $html .= '<tr>';
+        $html .= '<td colspan="2">';
+        $html .= '<small>Les liens Tracker.gg ne sont pas affichés publiquement : seule l\'équipe Smite France peut les voir.</small>';
         $html .= '</td>';
         $html .= '</tr>';
     }
