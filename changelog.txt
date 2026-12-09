@@ -1,3 +1,8 @@
+0.5 =>
+    - Inscription : le support ID est remplacé par le lien Tracker.gg de chaque joueur (obligatoire pour les titulaires et le joueur en 1vs1)
+    - Le lien Tracker.gg n'est visible que dans l'admin du plugin, jamais sur le site public
+    - Suppression de l'affichage de debug après une inscription
+
 0.4 => (En attente)
     - Ajout du type de match (ex: 5vs5) et du type de récompense (gemmes/skin)
 

@@ -46,12 +46,12 @@ $a_we_need = array(
     1 => 'name',
     2 => 'created_at',
     3 => 'status',
-    4 => 'support_id',
+    4 => 'tracker_url',
 );
 $a_we_need_lang = array(
 	'group_action' => '<input type="checkbox" id="checkall" name="checkall">',
     'name' => 'Nom de team',
-    'support_id' => 'Support ID',
+    'tracker_url' => 'Tracker.gg',
     'created_at' => 'created at',
 	'team' => 'Team',
     'status' => 'Statut',
@@ -172,27 +172,34 @@ echo "<tbody>";
 foreach($all_team as $key => $a_team){
     // recup de tout les joueurs de cette team !
     $html_team = "";
-    $a_team_player = get_player_spec(0 , array( 0 => 'name' , 1 => 'titulaire', 2 => 'support_id') , array('id_team' => $a_team['id']));
+    $a_team_player = get_player_spec(0 , array( 0 => 'name' , 1 => 'titulaire', 2 => 'tracker_url') , array('id_team' => $a_team['id']));
 	foreach($a_team_player as $k155 => $data55){
 		foreach($data55 as $k155dd => $dadadada) {
-			$a_team_player[$k155][$k155dd] = htmlentities(stripslashes($dadadada));
+			if($k155dd == 'tracker_url'){
+				// echappe a l'affichage par smfr_tournament_tracker_link()
+				$a_team_player[$k155][$k155dd] = stripslashes($dadadada);
+			}else{
+				$a_team_player[$k155][$k155dd] = htmlentities(stripslashes($dadadada));
+			}
 		}
 	}
     foreach($a_team_player as $key => $data){
         if($data['titulaire'] == 1){
-            $html_team .= '<span style="color:red;">'.$data['name'].' ('.$data['support_id'].')</span><br>';
+            $html_team .= '<span style="color:red;">'.$data['name'].'</span> - '.smfr_tournament_tracker_link($data['tracker_url']).'<br>';
         }else{
-            $html_team .= '<span style="color:blue;">'.$data['name'].' ('.$data['support_id'].')</span><br>';
+            $html_team .= '<span style="color:blue;">'.$data['name'].'</span> - '.smfr_tournament_tracker_link($data['tracker_url']).'<br>';
         }
     }
     if(count($a_team_player) == 0 ){
-        $html_team .= '<span style="color:blue;">'.$a_team['name'].' ('.$a_team['support_id'].')</span><br>';
+        // 1vs1 : la team est le joueur
+        $html_team .= '<span style="color:blue;">'.$a_team['name'].'</span> - '.smfr_tournament_tracker_link($a_team['tracker_url']).'<br>';
     }
     // on fait le tableaux !
     echo "<tr>";
 	echo "<td><input type='checkbox' class='checkbox_action' id='".$a_team['id']."' name='check-".$a_team['id']."'></td>";
     echo "<td>".$a_team['name']."</td>";
-    echo "<td>".$a_team['support_id']."</td>";
+    // le lien est par joueur : on ne l'affiche au niveau de la team qu'en 1vs1 (la team est alors le joueur)
+    echo "<td>".(count($a_team_player) == 0 ? smfr_tournament_tracker_link($a_team['tracker_url']) : '')."</td>";
     echo "<td>".$a_team['created_at']."</td>";
 	echo "<td>".$html_team."</a></td>";
     echo "<td>";
